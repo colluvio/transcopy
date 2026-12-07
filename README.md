@@ -95,6 +95,10 @@ There is no bundler and no build step beyond zipping `extension/`. The icon PNGs
 
 Listed at https://addons.mozilla.org/firefox/addon/transcopy/ (1.0.1). Version 1.0.2 was submitted on 21 October 2026 and is awaiting Mozilla's review. Status is tracked in [docs/PUBLISHING.md](docs/PUBLISHING.md#status).
 
+## Monitoring
+
+A weekly [heartbeat workflow](.github/workflows/heartbeat.yml) pings [Picokoi](https://picokoi.com/?utm_source=github&utm_medium=readme&utm_campaign=transcopy), which alerts when the run fails or stops arriving.
+
 ## License
 
 [MIT](LICENSE) © 2026 Colluvio.org
