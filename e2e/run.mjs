@@ -22,12 +22,13 @@ import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { Builder } from "selenium-webdriver";
 import firefox from "selenium-webdriver/firefox.js";
+import { buildManifest } from "../scripts/manifest.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const manifest = JSON.parse(await readFile(`${root}extension/manifest.json`, "utf8"));
+const manifest = buildManifest("firefox");
 const ADDON_ID = manifest.browser_specific_settings.gecko.id;
 const WIDGET_ID = `${ADDON_ID.toLowerCase().replace(/[^a-z0-9_-]/g, "_")}-browser-action`;
-const PACKAGE = `${root}dist/transcopy-${manifest.version}.zip`;
+const PACKAGE = `${root}dist/transcopy-firefox-${manifest.version}.zip`;
 const SENTINEL = "clipboard-sentinel-not-a-transcript";
 
 // Test videos. Only short excerpts of spoken (non-music) videos are printed.

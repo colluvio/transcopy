@@ -16,8 +16,9 @@ export const MESSAGES = {
     "The transcript panel looks inconsistent (it may be mixing two videos), so nothing was copied. Reload the page and try again.",
   EMPTY: "The transcript panel is empty, so nothing was copied.",
   INJECTION_FAILED:
-    "Firefox didn't allow access to this tab. Reload the YouTube page and try again.",
-  CLIPBOARD_FAILED: "The transcript was found, but Firefox didn't allow writing to the clipboard.",
+    "The browser didn't allow access to this tab. Reload the YouTube page and try again.",
+  CLIPBOARD_FAILED:
+    "The transcript was found, but the browser didn't allow writing to the clipboard.",
   UNEXPECTED: "Something unexpected went wrong. Reload the page and try again.",
 };
 

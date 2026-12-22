@@ -1,14 +1,17 @@
 # Testing
 
-There are three layers of testing:
+There are four layers of testing:
 
 | Layer | Command | Where it runs |
 |---|---|---|
-| Unit and fixture tests | `npm test` | Locally and in CI |
+| Unit, fixture and manifest compliance tests | `npm test` | Locally and in CI |
 | Lint (Mozilla's add-on validator) | `npm run lint` | Locally and in CI |
+| Chrome click-through smoke test (real Chromium against local fixtures) | `npm run test:chrome` | Locally (needs Python `playwright` + Chromium) |
 | End-to-end, in real Firefox against live YouTube | `npm run build && npm run test:e2e` | Locally only. It depends on YouTube, which changes and sometimes refuses automated sessions. |
 
-## Unit and fixture tests
+## Unit, fixture and compliance tests
+
+`test/manifest.test.js` verifies both generated manifests (`firefox` and `chrome`), minimal permissions, Chrome Web Store name/description limits, root-relative `executeScript` paths, cross-browser API usage, neutral error copy, and the absence of network requests, `eval` or unsafe HTML writes in `extension/`.
 
 `test/format.test.js` covers timestamp parsing and padding, whitespace normalization, Unicode and punctuation, repeated segments, hour-long videos and a 20,000-segment transcript.
 
@@ -29,9 +32,21 @@ The fixtures copy YouTube's DOM structure but contain only invented text. The te
 - transcript text treated as text, never markup;
 - video details from the current video's `VideoObject` record, never from one describing another video (the stale `<head>` copy), with a fallback to the title and channel shown on the page.
 
-## End-to-end test
+## Chrome smoke test
 
-`e2e/run.mjs` starts Firefox through geckodriver and installs `dist/*.zip` as a temporary add-on. It then clicks the extension's toolbar button from Firefox's privileged chrome context, which grants `activeTab` exactly like a real click. The popup copies, and the test reads Firefox's clipboard back from the chrome context and compares it with what YouTube's panel shows.
+`e2e/chrome_smoke.py` runs real Chromium (`--headless=new`, `--load-extension`) via Playwright and CDP without contacting live YouTube:
+
+1. Loads the unmodified `dist/chrome` build, verifies the version and zero `manifestErrors`/`runtimeErrors`, and confirms the popup opens and reports `NOT_A_VIDEO` on a non-YouTube tab.
+2. Loads a temporary test copy with `host_permissions: ["https://www.youtube.com/*"]` (standing in for the `activeTab` toolbar click grant that `chrome.action.openPopup()` cannot synthesize in automated Chromium), intercepts `youtube.com` with `test/fixtures/modern.html`, `legacy.html` and a missing-transcript page, and checks auto-copy on open, video details header, timestamp/details toggling, `chrome.storage.local` persistence, legacy language label, and `NO_TRANSCRIPT` leaving the clipboard untouched.
+
+```bash
+npm run test:chrome
+CHROMIUM_PATH=/path/to/chromium npm run test:chrome
+```
+
+## End-to-end test (Firefox)
+
+`e2e/run.mjs` starts Firefox through geckodriver and installs `dist/transcopy-firefox-*.zip` as a temporary add-on. It then clicks the extension's toolbar button from Firefox's privileged chrome context, which grants `activeTab` exactly like a real click. The popup copies, and the test reads Firefox's clipboard back from the chrome context and compares it with what YouTube's panel shows.
 
 ```bash
 npm run build
@@ -85,7 +100,9 @@ Observations:
 
 ## Manual test checklist
 
-Not yet run by a person for 1.0.0. In particular the keyboard shortcut (13), the cross-application paste (14), dark mode (15) and the on-screen status messages were not verified automatically. Use this before each release, in your normal Firefox profile. Load the extension with `npm start` or `about:debugging` → **Load Temporary Add-on…** → `extension/manifest.json`.
+Not yet run by a person for 1.0.0. In particular the keyboard shortcut (13), the cross-application paste (14), dark mode (15) and the on-screen status messages were not verified automatically. Use this before each release, in your normal Firefox or Chrome profile:
+- **Firefox:** `npm start` or `npm run build:dir` → `about:debugging` → **Load Temporary Add-on…** → `dist/firefox/manifest.json`.
+- **Chrome:** `npm run build:dir` → `chrome://extensions` → **Developer mode** → **Load unpacked** → `dist/chrome`.
 
 1. **Supplied video, panel closed.** Open https://www.youtube.com/watch?v=0UPvLfZ6X3Q without opening the transcript, then click the toolbar button.
    - The popup says "Copied 104 segments (up to 13:29)." and YouTube's transcript panel is now open.

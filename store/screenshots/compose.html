@@ -1,10 +1,14 @@
 <!doctype html>
 <!--
-  AMO listing screenshots (1280x800), rendered by scripts/render-screenshots.mjs.
+  Store images, rendered by scripts/render-screenshots.mjs.
+  Shared by addons.mozilla.org and the Chrome Web Store: name no browser here.
   The popup uses the extension's real markup and stylesheet; the states shown
   are the messages the extension displays. Transcript text is invented and no
   third-party video imagery or logos are used.
-  Usage: compose.html?shot=1|2|3
+  Usage:
+    compose.html?shot=1|2|3  (1280x800 listing screenshots)
+    compose.html?shot=tile   (440x280 Chrome Web Store small promo tile)
+    compose.html?shot=icon   (128x128 Chrome Web Store icon: 96x96 artwork + 16px transparent margin)
 -->
 <html lang="en">
 <head>
@@ -38,6 +42,20 @@
   .paste pre { margin: 0; white-space: pre-wrap; font: 15px/1.65 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #f1f0ed; }
   .brand { position: absolute; left: 72px; bottom: 40px; color: #aaa9a6; font-size: 15px; }
   .brand b { color: #f1f0ed; font-weight: 600; }
+  body.tile {
+    margin: 0; width: 440px; height: 280px; overflow: hidden;
+    background: #111214; color: #f1f0ed;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  }
+  body.tile img { width: 96px; height: 96px; }
+  body.tile strong { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; }
+  body.store-icon {
+    margin: 0; width: 128px; height: 128px; overflow: hidden;
+    background: transparent;
+    display: grid; place-items: center;
+  }
+  body.store-icon img { width: 96px; height: 96px; display: block; }
 </style>
 </head>
 <body class="stage">
@@ -90,16 +108,34 @@
     3: { headline: "Clear messages, never partial copies", sub: "If a video has no transcript, or YouTube doesn't load it, nothing is copied and you're told why.",
          details: true, timestamps: false, status: ["This video doesn't offer a transcript. YouTube shows no “Show transcript” option for it.", "error"], out: null },
   };
-  const shot = SHOTS[new URLSearchParams(location.search).get("shot") || "1"];
-  document.getElementById("headline").textContent = shot.headline;
-  document.getElementById("sub").textContent = shot.sub;
-  document.getElementById("details").checked = shot.details;
-  document.getElementById("timestamps").checked = shot.timestamps;
-  const status = document.getElementById("status");
-  status.textContent = shot.status[0];
-  status.dataset.kind = shot.status[1];
-  if (shot.out) document.getElementById("out").textContent = shot.out;
-  else document.getElementById("paste").style.visibility = "hidden";
+  const shotKey = new URLSearchParams(location.search).get("shot") || "1";
+  if (shotKey === "tile") {
+    const icon = new Image();
+    icon.src = "../../extension/icons/icon-128.png";
+    icon.alt = "";
+    const name = document.createElement("strong");
+    name.textContent = "Transcopy";
+    document.body.className = "tile";
+    document.body.replaceChildren(icon, name);
+  } else if (shotKey === "icon") {
+    const icon = new Image();
+    icon.src = "../../extension/icons/icon.svg";
+    icon.alt = "";
+    document.documentElement.style.background = "transparent";
+    document.body.className = "store-icon";
+    document.body.replaceChildren(icon);
+  } else {
+    const shot = SHOTS[shotKey] || SHOTS[1];
+    document.getElementById("headline").textContent = shot.headline;
+    document.getElementById("sub").textContent = shot.sub;
+    document.getElementById("details").checked = shot.details;
+    document.getElementById("timestamps").checked = shot.timestamps;
+    const status = document.getElementById("status");
+    status.textContent = shot.status[0];
+    status.dataset.kind = shot.status[1];
+    if (shot.out) document.getElementById("out").textContent = shot.out;
+    else document.getElementById("paste").style.visibility = "hidden";
+  }
 </script>
 </body>
 </html>

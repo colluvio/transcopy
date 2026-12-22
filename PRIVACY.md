@@ -1,8 +1,8 @@
 # Privacy policy: Transcopy
 
-Last updated: 16 October 2026
+Last updated: 22 December 2026
 
-Transcopy is a free, open-source Firefox extension published by Colluvio.org. It does not collect, store, transmit or sell any personal data.
+Transcopy is a free, open-source Firefox and Chrome extension published by Colluvio.org. It does not collect, store, transmit or sell any personal data.
 
 ## What the extension does
 
@@ -22,7 +22,7 @@ If YouTube's transcript panel is closed, the extension first presses YouTube's o
 
 ## Data stored on your device
 
-The only things the extension stores are your "Include timestamps" and "Include title, URL, channel and date" choices, kept with Firefox's extension storage on your computer. Removing the extension deletes it.
+The only things the extension stores are your "Include timestamps" and "Include title, URL, channel and date" choices, kept in your browser's local extension storage on your computer. Removing the extension deletes it.
 
 ## Permissions
 

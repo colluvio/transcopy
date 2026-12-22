@@ -6,26 +6,35 @@
 //   node scripts/amo.mjs listing --replace-screenshots   # after npm run screenshots
 //
 // Credentials come from the same chmod-600 file as scripts/amo-submit.sh
-// (default ~/.config/colluvio/amo.env, override with AMO_ENV_FILE). They are
-// only used to sign short-lived JWTs and are never printed.
+// (AMO_ENV_FILE, else ~/.config/mozilla/developer_credentials.env, else
+// ~/.config/colluvio/amo.env). They are only used to sign short-lived JWTs
+// and are never printed.
 import { createHmac, randomUUID } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { buildManifest } from "./manifest.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const API = (process.env.AMO_BASE_URL || "https://addons.mozilla.org/api/v5").replace(/\/$/, "");
-const manifest = JSON.parse(await readFile(`${root}extension/manifest.json`, "utf8"));
+const manifest = buildManifest("firefox");
 const GUID = manifest.browser_specific_settings.gecko.id;
 
 const SCREENSHOTS = [
-  ["amo/screenshots/screenshot-1.png", "One click copies the video's title, link, channel and date, then the transcript YouTube shows."],
-  ["amo/screenshots/screenshot-2.png", "Optional timestamps: [MM:SS] before every line. The details can be turned off."],
-  ["amo/screenshots/screenshot-3.png", "Clear messages instead of partial copies."],
+  ["store/screenshots/screenshot-1.png", "One click copies the video's title, link, channel and date, then the transcript YouTube shows."],
+  ["store/screenshots/screenshot-2.png", "Optional timestamps: [MM:SS] before every line. The details can be turned off."],
+  ["store/screenshots/screenshot-3.png", "Clear messages instead of partial copies."],
 ];
 
+async function resolveEnvFile() {
+  if (process.env.AMO_ENV_FILE) return process.env.AMO_ENV_FILE;
+  const mozillaDefault = `${homedir()}/.config/mozilla/developer_credentials.env`;
+  if (await stat(mozillaDefault).catch(() => null)) return mozillaDefault;
+  return `${homedir()}/.config/colluvio/amo.env`;
+}
+
 async function loadCredentials() {
-  const file = process.env.AMO_ENV_FILE || `${homedir()}/.config/colluvio/amo.env`;
+  const file = await resolveEnvFile();
   const info = await stat(file).catch(() => null);
   if (!info) throw new Error(`Missing ${file}. See docs/PUBLISHING.md (step 2).`);
   if ((info.mode & 0o077) !== 0) throw new Error(`${file} must be readable only by you: chmod 600 ${file}`);

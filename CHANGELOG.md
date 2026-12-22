@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-22
+
+### Added
+
+- Chrome support (Manifest V3, Chrome 120+), built from the same plain JS/HTML/CSS source as Firefox (`manifest/base.json`, `manifest/firefox.json`, `manifest/chrome.json`).
+- Separate release packages (`transcopy-firefox-<version>.zip` and `transcopy-chrome-<version>.zip`), Chrome Web Store listing assets and API v2 publishing scripts (`scripts/cws.mjs`, `scripts/cws-submit.sh`), and a Chromium smoke test (`npm run test:chrome`).
+
+### Changed
+
+- Popup uses `globalThis.browser ?? globalThis.chrome` and browser-neutral wording in error messages.
+
 ## [1.0.2] - 2026-10-21
 
 ### Added
@@ -31,6 +42,7 @@ No change in behavior.
 - Clear error messages for pages that aren't videos, missing transcripts, load failures, incomplete loads, navigation during copying and clipboard errors.
 - Unit tests with synthetic HTML fixtures, an end-to-end test in real Firefox, `web-ext lint`, and GitHub Actions for CI and release packaging.
 
+[1.1.0]: https://github.com/colluvio/transcopy/releases/tag/v1.1.0
 [1.0.2]: https://github.com/colluvio/transcopy/releases/tag/v1.0.2
 [1.0.1]: https://github.com/colluvio/transcopy/releases/tag/v1.0.1
 [1.0.0]: https://github.com/colluvio/transcopy/releases/tag/v1.0.0

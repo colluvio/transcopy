@@ -1,34 +1,44 @@
-// Render the AMO listing screenshots (1280x800 PNG) from amo/screenshots/compose.html.
+// Render the store images from store/screenshots/compose.html:
+//   - listing screenshots (1280x800, shared by AMO and Chrome Web Store)
+//   - Chrome Web Store small promo tile (440x280)
+//   - Chrome Web Store icon (128x128 with 16 px transparent margin around 96x96 artwork)
+//
+// Uses Python's Playwright with Chromium.
 //
 //   npm run screenshots
-//   FIREFOX_BIN=/path/to/firefox GECKODRIVER=/path/to/geckodriver npm run screenshots
-import { writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { Builder } from "selenium-webdriver";
-import firefox from "selenium-webdriver/firefox.js";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
-const options = new firefox.Options().addArguments("-headless");
-// Light theme for the mock browser page; the stage itself is always dark.
-options.setPreference("layout.css.prefers-color-scheme.content-override", 1);
-if (process.env.FIREFOX_BIN) options.setBinary(process.env.FIREFOX_BIN);
-let builder = new Builder().forBrowser("firefox").setFirefoxOptions(options);
-if (process.env.GECKODRIVER) builder = builder.setFirefoxService(new firefox.ServiceBuilder(process.env.GECKODRIVER));
-const driver = await builder.build();
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const composeUrl = pathToFileURL(resolve(ROOT, "store/screenshots/compose.html")).href;
 
-try {
-  await driver.manage().window().setRect({ width: 1280, height: 800 });
-  // Make the viewport exactly 1280x800 regardless of window chrome.
-  const [w, h] = await driver.executeScript("return [window.outerWidth - window.innerWidth, window.outerHeight - window.innerHeight]");
-  await driver.manage().window().setRect({ width: 1280 + w, height: 800 + h });
-  const page = pathToFileURL(`${root}amo/screenshots/compose.html`).href;
-  for (const shot of [1, 2, 3]) {
-    await driver.get(`${page}?shot=${shot}`);
-    await new Promise((r) => setTimeout(r, 500));
-    const file = `${root}amo/screenshots/screenshot-${shot}.png`;
-    await writeFile(file, Buffer.from(await driver.takeScreenshot(), "base64"));
-    console.log(`wrote ${file}`);
-  }
-} finally {
-  await driver.quit();
-}
+const IMAGES = [
+  ["1", 1280, 800, "store/screenshots/screenshot-1.png", false],
+  ["2", 1280, 800, "store/screenshots/screenshot-2.png", false],
+  ["3", 1280, 800, "store/screenshots/screenshot-3.png", false],
+  ["tile", 440, 280, "chrome-web-store/promo-tile-440x280.png", false],
+  ["icon", 128, 128, "chrome-web-store/store-icon-128.png", true],
+];
+
+const py = `
+import json, sys
+from playwright.sync_api import sync_playwright
+
+url, specs = sys.argv[1], json.loads(sys.argv[2])
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    try:
+        for shot, w, h, out_file, omit_bg in specs:
+            page = browser.new_page(viewport={"width": w, "height": h}, color_scheme="light")
+            page.goto(f"{url}?shot={shot}")
+            page.wait_for_timeout(250)
+            page.screenshot(path=out_file, omit_background=omit_bg)
+            page.close()
+            print(f"wrote {out_file}")
+    finally:
+        browser.close()
+`;
+
+const specs = IMAGES.map(([shot, w, h, file, omitBg]) => [shot, w, h, resolve(ROOT, file), omitBg]);
+execFileSync("python3", ["-c", py, composeUrl, JSON.stringify(specs)], { stdio: "inherit" });

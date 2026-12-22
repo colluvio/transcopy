@@ -6,6 +6,8 @@
 import { messageFor } from "./messages.js";
 import { writeText } from "./clipboard.js";
 
+const api = globalThis.browser ?? globalThis.chrome;
+
 const CONTENT_SCRIPTS = [
   "/content/timestamps.js",
   "/content/format.js",
@@ -28,15 +30,15 @@ function setStatus(text, kind = "") {
 const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? "" : "s"}`;
 
 async function activeTab() {
-  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  const [tab] = await api.tabs.query({ active: true, currentWindow: true });
   return tab;
 }
 
 /** Run the extraction in the tab and return its result object. */
 async function extract(tabId, options) {
   try {
-    await browser.scripting.executeScript({ target: { tabId }, files: CONTENT_SCRIPTS });
-    const [injection] = await browser.scripting.executeScript({
+    await api.scripting.executeScript({ target: { tabId }, files: CONTENT_SCRIPTS });
+    const [injection] = await api.scripting.executeScript({
       target: { tabId },
       func: (opts) => globalThis.Transcopy.copyTranscript(opts),
       args: [options],
@@ -92,7 +94,7 @@ async function copy() {
 
 async function init() {
   try {
-    const { timestamps = false, details = true } = await browser.storage.local.get([
+    const { timestamps = false, details = true } = await api.storage.local.get([
       "timestamps",
       "details",
     ]);
@@ -104,7 +106,7 @@ async function init() {
 
   for (const [key, box] of [["timestamps", timestampsBox], ["details", detailsBox]]) {
     box.addEventListener("change", () => {
-      browser.storage.local.set({ [key]: box.checked }).catch(() => {});
+      api.storage.local.set({ [key]: box.checked }).catch(() => {});
       copy();
     });
   }

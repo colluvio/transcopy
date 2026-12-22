@@ -1,8 +1,8 @@
 name: Release
 
-# Push a tag like v1.0.0 to test, lint, build and publish the package as a
-# GitHub Release. Mozilla signing and AMO submission are separate (see
-# docs/PUBLISHING.md) because they need the maintainer's AMO credentials.
+# Push a tag like v1.1.0 to test, lint, build and publish the Firefox and
+# Chrome packages as a GitHub Release. AMO and Chrome Web Store submissions
+# are separate (see docs/PUBLISHING.md) because they need maintainer credentials.
 on:
   push:
     tags: ["v*.*.*"]
@@ -20,16 +20,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Check that the tag matches the manifest version
+      - name: Check that the tag matches the package version
         run: |
-          version=$(node -p "require('./extension/manifest.json').version")
-          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match manifest version $version"; exit 1; }
+          version=$(node -p "require('./package.json').version")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match package.json version $version"; exit 1; }
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - run: npm test
       - run: npm run lint
       - run: npm run build
-      - name: Checksum
-        run: cd dist && sha256sum "transcopy-$VERSION.zip" > "transcopy-$VERSION.zip.sha256"
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum "transcopy-firefox-$VERSION.zip" > "transcopy-firefox-$VERSION.zip.sha256"
+          sha256sum "transcopy-chrome-$VERSION.zip" > "transcopy-chrome-$VERSION.zip.sha256"
       - name: Release notes from CHANGELOG.md
         run: |
           awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {p=1; next} /^## \[/ {p=0} p' CHANGELOG.md \
@@ -40,7 +43,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "dist/transcopy-$VERSION.zip" \
-            "dist/transcopy-$VERSION.zip.sha256" \
+            "dist/transcopy-firefox-$VERSION.zip" \
+            "dist/transcopy-firefox-$VERSION.zip.sha256" \
+            "dist/transcopy-chrome-$VERSION.zip" \
+            "dist/transcopy-chrome-$VERSION.zip.sha256" \
             --title "Transcopy $VERSION" \
             --notes-file release-notes.md

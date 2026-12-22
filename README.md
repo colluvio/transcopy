@@ -1,10 +1,10 @@
 # Transcopy
 
-Transcopy is a free, open-source Firefox extension that copies the transcript YouTube shows for a video to your clipboard: as plain text, or with timestamps.
+Transcopy is a free, open-source Firefox and Chrome extension that copies the transcript YouTube shows for a video to your clipboard: as plain text, or with timestamps.
 
 An independent [Colluvio.org](https://colluvio.org) project. **Not affiliated with, endorsed by or sponsored by YouTube or Google.**
 
-![Popup and pasted transcript](amo/screenshots/screenshot-1.png)
+![Popup and pasted transcript](store/screenshots/screenshot-1.png)
 
 ## What it does
 
@@ -37,9 +37,11 @@ Videos over an hour use `[HH:MM:SS]` on every line. Without timestamps you get o
 ## Install
 
 - **Firefox Add-ons:** https://addons.mozilla.org/firefox/addon/transcopy/
-- **From source (temporary, for testing):** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on…** and select `extension/manifest.json`. Temporary add-ons are removed when Firefox restarts.
+- **Chrome Web Store:** https://chromewebstore.google.com/detail/jmikclinefpaebhjdoplkfkkochdcolf (v1.1.0 submitted for review; see [docs/PUBLISHING.md](docs/PUBLISHING.md#chrome-web-store))
+- **From source (Firefox, temporary):** run `npm run build:dir`, open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on…** and select `dist/firefox/manifest.json`. Temporary add-ons are removed when Firefox restarts.
+- **From source (Chrome, unpacked):** run `npm run build:dir`, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select `dist/chrome`.
 
-Requires Firefox 140 or later on desktop.
+Requires Firefox 140+ or Chrome 120+ on desktop.
 
 ## Limitations
 
@@ -74,26 +76,30 @@ Findings from testing against YouTube (October 2026, Firefox 158):
 
 ## Development
 
-Requirements: Node.js 20+ and Firefox 140+.
+Requirements: Node.js 20+, and Firefox 140+ or Chromium for browser tests.
+
+Both browsers are built from the same plain JS/HTML/CSS source in `extension/`; only `manifest.json` differs (`manifest/base.json` plus `manifest/firefox.json` or `manifest/chrome.json`, with the shared version from `package.json`).
 
 ```bash
 npm ci
-npm test            # unit tests (node:test + jsdom fixtures)
-npm run lint        # web-ext lint
-npm run build       # dist/transcopy-<version>.zip
+npm test            # unit, fixture and manifest compliance tests (node:test + jsdom)
+npm run lint        # stage dist/firefox and run web-ext lint
+npm run build       # dist/transcopy-firefox-<version>.zip and dist/transcopy-chrome-<version>.zip
 npm start           # web-ext run: Firefox with the extension, on the test video
+npm run test:chrome # click-through smoke test in real Chromium against local fixtures
 npm run test:e2e    # end-to-end in real Firefox against live YouTube (needs `npm run build`)
 ```
 
-There is no bundler and no build step beyond zipping `extension/`. The icon PNGs and AMO screenshots are rendered with headless Firefox (`npm run icons`, `npm run screenshots`).
+There is no bundler and no runtime dependency. Store screenshots and Chrome Web Store assets are rendered with Playwright Chromium (`npm run screenshots`); icon PNGs are rendered from `extension/icons/icon.svg` (`npm run icons`).
 
 - Testing: [docs/TESTING.md](docs/TESTING.md)
-- Publishing on addons.mozilla.org: [docs/PUBLISHING.md](docs/PUBLISHING.md)
+- Publishing on AMO and Chrome Web Store: [docs/PUBLISHING.md](docs/PUBLISHING.md)
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 
-## Mozilla Add-ons
+## Store listings
 
-Listed at https://addons.mozilla.org/firefox/addon/transcopy/ (1.0.1). Version 1.0.2 was submitted on 21 October 2026 and is awaiting Mozilla's review. Status is tracked in [docs/PUBLISHING.md](docs/PUBLISHING.md#status).
+- **Firefox (AMO):** https://addons.mozilla.org/firefox/addon/transcopy/
+- **Chrome Web Store:** https://chromewebstore.google.com/detail/jmikclinefpaebhjdoplkfkkochdcolf (v1.1.0 awaiting review; status tracked in [docs/PUBLISHING.md](docs/PUBLISHING.md))
 
 ## License
 
