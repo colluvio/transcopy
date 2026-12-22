@@ -101,6 +101,10 @@ There is no bundler and no runtime dependency. Store screenshots and Chrome Web 
 - **Firefox (AMO):** https://addons.mozilla.org/firefox/addon/transcopy/
 - **Chrome Web Store:** https://chromewebstore.google.com/detail/jmikclinefpaebhjdoplkfkkochdcolf (v1.1.0 awaiting review; status tracked in [docs/PUBLISHING.md](docs/PUBLISHING.md))
 
+## CI notifications
+
+Failed CI builds are reported to [Picokoi](https://picokoi.com/?utm_source=github&utm_medium=readme&utm_campaign=transcopy) as events by [picokoi-ping-action](https://github.com/AbelNavarro/picokoi-ping-action).
+
 ## License
 
 [MIT](LICENSE) © 2026 Colluvio.org
